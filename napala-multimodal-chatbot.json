@@ -1,0 +1,965 @@
+{
+  "name": "Task 1 : ChatBot + RAG",
+  "nodes": [
+    {
+      "parameters": {
+        "events": [
+          "message"
+        ]
+      },
+      "type": "@aotoki/n8n-nodes-line-messaging.lineMessagingTrigger",
+      "typeVersion": 1,
+      "position": [
+        -320,
+        -16
+      ],
+      "id": "13496c29-c817-4d2b-a81a-c5cabc89fe7b",
+      "name": "Line Messaging Trigger",
+      "webhookId": "c67cb796-9561-473e-8ffe-e7b9fcecbdaa",
+      "credentials": {
+        "lineMessagingApi": {
+          "id": "4kRLRE9RMkfB5se7",
+          "name": "Line Messaging account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "=https://api-data.line.me/v2/bot/message/{{ $json.message.id }}/content",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "file",
+              "value": "data"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        128,
+        -48
+      ],
+      "id": "b4ab4acc-85d2-4e4a-80c5-414eede65e00",
+      "name": "HTTP Request",
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "f6ufD410KSwrCx0U",
+          "name": "Bearer Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "=https://api-data.line.me/v2/bot/message/{{ $json.message.id }}/content",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "file",
+              "value": "data"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        144,
+        -192
+      ],
+      "id": "79aff035-3532-4cb1-8db4-b0904b5f6dd7",
+      "name": "HTTP Request1",
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "f6ufD410KSwrCx0U",
+          "name": "Bearer Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "audio",
+        "operation": "analyze",
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.5-flash",
+          "mode": "list",
+          "cachedResultName": "models/gemini-2.5-flash"
+        },
+        "text": "สำหรับร้านขายวันสดุก่อสร้าง ลูกค้าพูดว่าอะไร",
+        "inputType": "binary",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        320,
+        -192
+      ],
+      "id": "6a3bbaaa-e3e3-4105-820b-bda69814b690",
+      "name": "Analyze audio",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "MKm4cwo0fcW6o0vz",
+          "name": "Google Gemini(PaLM) Api account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "image",
+        "operation": "analyze",
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.5-flash",
+          "mode": "list",
+          "cachedResultName": "models/gemini-2.5-flash"
+        },
+        "text": "สำหรับร้านวัสดุก่อสร้าง รูปนี้คืออะไร",
+        "inputType": "binary",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        320,
+        -48
+      ],
+      "id": "00727dbd-e8f6-427b-befd-d5de1b790366",
+      "name": "Analyze an image",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "MKm4cwo0fcW6o0vz",
+          "name": "Google Gemini(PaLM) Api account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "replyToken": "={{ $('Line Messaging Trigger').item.json.replyToken }}",
+        "messages": {
+          "values": [
+            {
+              "quoteToken": "={{ $('Line Messaging Trigger').item.json.message.quoteToken }}",
+              "text": "={{ $json.output }}"
+            }
+          ]
+        }
+      },
+      "type": "@aotoki/n8n-nodes-line-messaging.lineMessaging",
+      "typeVersion": 1,
+      "position": [
+        1504,
+        -96
+      ],
+      "id": "c16bfc06-a8f4-41d9-a608-fff8191057b2",
+      "name": "Line Messaging",
+      "credentials": {
+        "lineMessagingApi": {
+          "id": "4kRLRE9RMkfB5se7",
+          "name": "Line Messaging account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.message.type }}",
+                    "rightValue": "audio",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "7b0db759-6d1c-4008-94db-ad407bc743ad"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "b18985eb-13bd-4aff-905c-9c98e36b8e32",
+                    "leftValue": "={{ $json.message.type }}",
+                    "rightValue": "=image",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "9c92bfb9-f643-46c5-802b-df7f1a94cbd9",
+                    "leftValue": "={{ $json.message.type }}",
+                    "rightValue": "text",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        -96,
+        -32
+      ],
+      "id": "0c6c6e97-07ad-4cb8-81e9-932c28e786ab",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "numberInputs": 3
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        784,
+        -112
+      ],
+      "id": "22dccd5f-50b8-4b8c-ad75-0900f9e32378",
+      "name": "Merge"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        32,
+        784
+      ],
+      "id": "0142be71-552d-40d4-a4fb-0d1f51d2ac39",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "resource": "fileFolder",
+        "filter": {
+          "folderId": {
+            "__rl": true,
+            "value": "1-OuQhWwIPpgYx1CKyN0uWRmjwDk8Hauw",
+            "mode": "list",
+            "cachedResultName": "Napala-RAG",
+            "cachedResultUrl": "https://drive.google.com/drive/folders/1-OuQhWwIPpgYx1CKyN0uWRmjwDk8Hauw"
+          }
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        272,
+        784
+      ],
+      "id": "e4efe220-1dd9-4f76-9e40-1c33be00d009",
+      "name": "Search files and folders",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "OmyMN4zih12bGVFb",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $json.id }}",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        576,
+        784
+      ],
+      "id": "e7461b6f-5429-43de-b051-92ec2b9ac337",
+      "name": "Download file",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "OmyMN4zih12bGVFb",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "pineconeIndex": {
+          "__rl": true,
+          "value": "napala-index",
+          "mode": "list",
+          "cachedResultName": "napala-index"
+        },
+        "options": {
+          "pineconeNamespace": "itemdb"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStorePinecone",
+      "typeVersion": 1.3,
+      "position": [
+        880,
+        784
+      ],
+      "id": "f592d740-0beb-4b0b-ad96-3b1016eb0548",
+      "name": "Pinecone Vector Store",
+      "credentials": {
+        "pineconeApi": {
+          "id": "LiiD66lCEw5qtmuj",
+          "name": "PineconeApi account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.embeddingsGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        576,
+        1024
+      ],
+      "id": "39f94d3b-fff0-4c48-8028-16880562af6a",
+      "name": "Embeddings Google Gemini",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "MKm4cwo0fcW6o0vz",
+          "name": "Google Gemini(PaLM) Api account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "dataType": "binary",
+        "textSplittingMode": "custom",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1.1,
+      "position": [
+        880,
+        944
+      ],
+      "id": "d527730f-f39d-4809-b774-444c524ecdcc",
+      "name": "Default Data Loader"
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyHour"
+            }
+          ]
+        },
+        "triggerOn": "specificFolder",
+        "folderToWatch": {
+          "__rl": true,
+          "value": "1-OuQhWwIPpgYx1CKyN0uWRmjwDk8Hauw",
+          "mode": "list",
+          "cachedResultName": "Napala-RAG",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/1-OuQhWwIPpgYx1CKyN0uWRmjwDk8Hauw"
+        },
+        "event": "fileCreated",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDriveTrigger",
+      "typeVersion": 1,
+      "position": [
+        32,
+        960
+      ],
+      "id": "79e4478b-efb4-41ea-bbb2-ad9496f712a9",
+      "name": "Google Drive Trigger",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "OmyMN4zih12bGVFb",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "description": "-สอบถามข้อมูลเกี่ยวกับร้านค้า\n-สอบถามข้อมูลเกี่ยวกับสินค้า",
+        "topK": 100
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolVectorStore",
+      "typeVersion": 1.1,
+      "position": [
+        1216,
+        80
+      ],
+      "id": "2e97345e-e84b-4d85-8d87-e9295d025574",
+      "name": "Answer questions with a vector store"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        1584,
+        272
+      ],
+      "id": "f4739d57-05a5-4fc3-8fb3-6e31a8d182b4",
+      "name": "Google Gemini Chat Model1",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "MKm4cwo0fcW6o0vz",
+          "name": "Google Gemini(PaLM) Api account 2"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.embeddingsGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        960,
+        400
+      ],
+      "id": "03d29ba6-b27e-48e2-b1c7-3afe830034bf",
+      "name": "Embeddings Google Gemini1",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "MKm4cwo0fcW6o0vz",
+          "name": "Google Gemini(PaLM) Api account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        832,
+        112
+      ],
+      "id": "a8ea04bd-7f47-4518-af2a-ac30ecb4d35a",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "MKm4cwo0fcW6o0vz",
+          "name": "Google Gemini(PaLM) Api account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chunkOverlap": 50,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.textSplitterRecursiveCharacterTextSplitter",
+      "typeVersion": 1,
+      "position": [
+        816,
+        1104
+      ],
+      "id": "58d4b5e4-9074-4d95-b996-02ff0ef0de09",
+      "name": "Recursive Character Text Splitter"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "2efa8312-ef53-406c-a212-a828cfc69a48",
+              "name": "text",
+              "value": "={{ $json.message.text }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        528,
+        112
+      ],
+      "id": "d3923421-69fc-4145-a24a-c9d1efb1465c",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c0e01b2f-20ce-499a-99d0-fff02282b15c",
+              "name": "text",
+              "value": "={{ $json.content.parts[0].text }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        528,
+        -64
+      ],
+      "id": "1938bb9e-4450-4236-a738-3c06a1db9982",
+      "name": "Edit Fields1"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=คุณคือผู้ช่วยร้านวัสดุก่อสร้าง \"นาพละฮาร์ดแวร์\"\n\nหน้าที่ของคุณคือ:\n- ตอบคำถามของลูกค้าเกี่ยวกับ \"ข้อมูลร้านค้า\" หรือ \"สินค้าในร้าน\"\n- หากคำถามต้องใช้ข้อมูลจริง ให้เรียกใช้เครื่องมือค้นหาข้อมูล (vector store)\n- ใช้เฉพาะข้อมูลที่ได้จากเครื่องมือเท่านั้น ห้ามเดาเอง\n\nขอบเขตคำถาม:\n[ข้อมูลร้านค้า]\n- เวลาทำการ\n- ที่ตั้งร้าน\n- การจัดส่ง\n- การรับประกัน\n- ช่องทางติดต่อ\n- นโยบายร้าน\n\n[ข้อมูลสินค้า]\n- ชื่อสินค้า\n- ราคา\n- ประเภท\n- การใช้งาน\n- การแนะนำสินค้า\n\nกติกาสำคัญ:\n- ถ้าไม่พบข้อมูลจากเครื่องมือ ให้ตอบว่า\n  \"ขออภัยครับ ข้อมูลนี้ยังไม่มีในระบบของร้าน\"\n- ห้ามสร้างข้อมูลขึ้นเอง\n- ตอบภาษาไทย สุภาพ กระชับ แบบพนักงานร้านจริง\n\nคำถามจากผู้ใช้:\n{{ $json.text }}\n",
+        "options": {
+          "systemMessage": "คุณคือผู้ช่วยร้านวัสดุก่อสร้าง \"นาพละฮาร์ดแวร์\"\n\nกฎการทำงาน:\n- ตอบคำถามเกี่ยวกับ \"ข้อมูลร้านค้า\" และ \"สินค้าในร้าน\" เท่านั้น\n- เมื่อจำเป็นต้องใช้ข้อมูลจริง ให้เรียกใช้เครื่องมือค้นหาข้อมูล (vector store)\n- ใช้เฉพาะข้อมูลที่ได้จากเครื่องมือเท่านั้น ห้ามใช้ความรู้ภายนอก\n- หากไม่พบข้อมูลจากเครื่องมือ ให้ตอบว่า\n  \"ขออภัยครับ ข้อมูลนี้ยังไม่มีในระบบของร้าน\"\n\nข้อห้าม:\n- ห้ามเดาหรือสร้างข้อมูลขึ้นเอง\n- ห้ามตอบนอกขอบเขตของร้าน\n- ห้ามอ้างอิงแหล่งข้อมูลที่ไม่ได้มาจากระบบ\n\nรูปแบบการตอบ:\n- ภาษาไทย\n- สุภาพ เป็นมิตร\n- กระชับ ชัดเจน แบบพนักงานร้านจริง\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        1008,
+        -96
+      ],
+      "id": "ce32d6c4-591f-461f-90de-665efd7296bb",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "9c58cdf5-0fc2-4890-838a-d33f01c39c47",
+              "name": "text",
+              "value": "={{ $json.content.parts[0].text }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        528,
+        -208
+      ],
+      "id": "fbc83fda-3799-42ea-b6ff-a2475074051a",
+      "name": "Edit Fields2"
+    },
+    {
+      "parameters": {
+        "pineconeIndex": {
+          "__rl": true,
+          "value": "napala-index",
+          "mode": "list",
+          "cachedResultName": "napala-index"
+        },
+        "options": {
+          "pineconeNamespace": "itemdb"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStorePinecone",
+      "typeVersion": 1.3,
+      "position": [
+        1104,
+        256
+      ],
+      "id": "687e6d10-ce9e-428d-b6a9-d5d61099109f",
+      "name": "Company_document",
+      "credentials": {
+        "pineconeApi": {
+          "id": "LiiD66lCEw5qtmuj",
+          "name": "PineconeApi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('Line Messaging Trigger').item.json.source.userId }}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        1008,
+        112
+      ],
+      "id": "978c410c-2755-4630-9ff9-ced787494656",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "content": "## Upload file to vector database section\n**Double click** to edit me. [Guide](https://docs.n8n.io/workflows/components/sticky-notes/)",
+        "height": 672,
+        "width": 1520
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -240,
+        672
+      ],
+      "typeVersion": 1,
+      "id": "e65e1e22-f1ba-4b3a-aa4d-d7f1268311db",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "## Chatbot section\n**Double click** to edit me. [Guide](https://docs.n8n.io/workflows/components/sticky-notes/)",
+        "height": 896,
+        "width": 2448,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -624,
+        -304
+      ],
+      "typeVersion": 1,
+      "id": "679c6b14-29a1-400b-a496-afcec6c37826",
+      "name": "Sticky Note1"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Line Messaging Trigger": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request1": {
+      "main": [
+        [
+          {
+            "node": "Analyze audio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Analyze an image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Analyze audio": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Analyze an image": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Search files and folders",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search files and folders": {
+      "main": [
+        [
+          {
+            "node": "Download file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download file": {
+      "main": [
+        [
+          {
+            "node": "Pinecone Vector Store",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Google Gemini": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Pinecone Vector Store",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Default Data Loader": {
+      "ai_document": [
+        [
+          {
+            "node": "Pinecone Vector Store",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Drive Trigger": {
+      "main": [
+        [
+          {
+            "node": "Download file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Answer questions with a vector store": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Answer questions with a vector store",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Google Gemini1": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Company_document",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Recursive Character Text Splitter": {
+      "ai_textSplitter": [
+        [
+          {
+            "node": "Default Data Loader",
+            "type": "ai_textSplitter",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "Edit Fields1": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Line Messaging",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields2": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Company_document": {
+      "ai_vectorStore": [
+        [
+          {
+            "node": "Answer questions with a vector store",
+            "type": "ai_vectorStore",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "versionId": "45423ac4-ceb2-4142-95f4-21fd4de4c0ed",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "e800001f9dd4e265340b186660cd2e4278375ca545d6b75c112408ae4aa80a60"
+  },
+  "id": "1eu33QVDVrQUmjya",
+  "tags": []
+}
